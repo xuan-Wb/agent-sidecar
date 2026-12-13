@@ -1,0 +1,10 @@
+{"type":"session.start","data":{"sessionId":"s1"}}
+{"type":"user.message","data":{"content":"hi"}}
+{"type":"assistant.message_delta","data":{"delta":"我先看 "}}
+{"type":"assistant.message_delta","data":{"delta":"README"}}
+{"type":"assistant.message","data":{"content":"我先看 README","toolRequests":[{"toolCallId":"t1","name":"read_file","arguments":{"path":"README.md"}}]}}
+{"type":"tool.execution_start","data":{"toolCallId":"t1","toolName":"read_file"}}
+{"type":"tool.execution_complete","data":{"toolCallId":"t1","toolName":"read_file","success":true}}
+{"type":"assistant.message","data":{"content":"整理完成"}}
+{"type":"result","data":{"success":true,"usage":{"inputTokens":50,"outputTokens":10}}}
+{"type":"session.shutdown","data":{"modelMetrics":{"gpt-5":{"inputTokens":50,"outputTokens":10}}}}

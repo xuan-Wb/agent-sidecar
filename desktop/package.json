@@ -1,0 +1,29 @@
+{
+  "name": "agent-sidecar-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Sidecar desktop tray app",
+  "author": "agent-sidecar contributors",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node lib/logger.test.js && node lib/sidecar-process.test.js && node lib/secure-store.test.js && node lib/claim.test.js && node lib/workspaces.test.js && node lib/diagnostics.test.js",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.1"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/xuan-Wb/agent-sidecar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuan-Wb/agent-sidecar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xuan-Wb/agent-sidecar/issues"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

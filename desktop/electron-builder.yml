@@ -1,0 +1,74 @@
+appId: com.agentsidecar.desktop
+productName: Agent Sidecar
+copyright: Copyright © 2026 agent-sidecar contributors
+
+directories:
+  output: dist
+  buildResources: build
+
+# 打包态入口：app.asar 内只有桌面端自身；Sidecar 放在 asar 外，便于子进程加载。
+files:
+  - main.js
+  - preload.js
+  - renderer/**/*
+  - lib/**/*
+  - assets/**/*
+  - package.json
+  - "!**/*.bak-*"
+  - "!**/*.test.js"
+  - "!**/*.test.mjs"
+  - "!**/*.map"
+
+# 使用已安装的 Electron 45.3.3 分发目录，避免构建时重新下载 Electron。
+electronDist: node_modules/electron/dist
+
+extraResources:
+  # Sidecar 源码（不打包测试与 .bak 备份）
+  - from: ../src
+    to: sidecar/src
+    filter:
+      - "**/*"
+      - "!**/*.bak-*"
+      - "!**/*.test.mjs"
+      - "!**/fixtures/**"
+  # Sidecar 生产依赖（package.json 中无 devDependencies，npm ls --omit=dev 可验证）。
+  # Agent 本体由用户本机安装，不随安装包分发：
+  #   - Claude 平台二进制（claude-agent-sdk-win32-x64 约 356MB）
+  #   - DSH 依赖树（@deepseek-ai 约 624MB，含 LibreOffice kit）
+  - from: ../node_modules
+    to: sidecar/node_modules
+    filter:
+      - "**/*"
+      - "!@deepseek-ai/**"
+      - "!@anthropic-ai/claude-agent-sdk-*/**"
+      - "!**/*.map"
+      - "!**/*.d.ts"
+      - "!**/*.{test,spec}.*"
+      - "!**/{test,tests,__tests__,spec,specs}/**"
+  - from: ../package.json
+    to: sidecar/package.json
+
+asar: true
+
+# Sidecar 通过 ELECTRON_RUN_AS_NODE=1 复用主程序作为 Node 运行时，必须保留 RunAsNode fuse。
+electronFuses:
+  runAsNode: true
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: assets/icon.ico
+
+nsis:
+  oneClick: true
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Agent Sidecar
+  runAfterFinish: true
+  # 卸载保留 %LOCALAPPDATA%\AgentSidecar，避免删除未合并的 worktree。
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+  artifactName: Agent-Sidecar-Setup-${version}.${ext}

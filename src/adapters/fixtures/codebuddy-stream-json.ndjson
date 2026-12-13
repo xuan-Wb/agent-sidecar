@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init","session_id":"cb1"}
+{"type":"assistant","message":{"content":[{"type":"text","text":"先看 README"},{"type":"tool_use","id":"tu1","name":"Read","input":{"path":"README.md"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"tu1","is_error":false,"content":"# demo"}]}}
+{"type":"assistant","message":{"content":[{"type":"text","text":"整理完成"}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"整理完成","usage":{"input_tokens":80,"output_tokens":12}}

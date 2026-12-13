@@ -1,0 +1,11 @@
+node_modules/
+desktop/node_modules/
+desktop/dist/
+desktop/release/
+*.log
+*.tmp
+*.bak-*
+.env
+.env.*
+.DS_Store
+Thumbs.db

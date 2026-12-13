@@ -1,0 +1,39 @@
+{
+  "name": "agent-sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local executor that connects installed AI agents to a compatible orchestration server.",
+  "scripts": {
+    "start": "node src/main.mjs run",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "dependencies": {
+    "@agentclientprotocol/claude-agent-acp": "^0.107.3",
+    "@agentclientprotocol/sdk": "^2.7.0",
+    "@deepseek-ai/dsh": "^0.2.2-rc.1",
+    "ws": "^8.23.0"
+  },
+  "license": "MIT",
+  "author": "agent-sidecar contributors",
+  "homepage": "https://github.com/xuan-Wb/agent-sidecar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuan-Wb/agent-sidecar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xuan-Wb/agent-sidecar/issues"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "keywords": [
+    "ai-agents",
+    "acp",
+    "claude-code",
+    "codex",
+    "deepseek",
+    "electron",
+    "sidecar"
+  ]
+}

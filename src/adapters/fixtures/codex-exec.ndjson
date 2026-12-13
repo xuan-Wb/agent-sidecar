@@ -1,0 +1,6 @@
+{"type":"thread.started","thread_id":"t1"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"i1","type":"command_execution","command":"npm test","status":"completed"}}
+{"type":"item.completed","item":{"id":"i2","type":"file_change","changes":[{"path":"src/a.js","kind":"update"}],"status":"completed"}}
+{"type":"item.completed","item":{"id":"i3","type":"agent_message","text":"完成了"}}
+{"type":"turn.completed","usage":{"input_tokens":123,"cached_input_tokens":20,"output_tokens":45}}

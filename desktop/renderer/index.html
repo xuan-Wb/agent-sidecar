@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Sidecar</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div>
+        <h1>Agent Sidecar</h1>
+        <p class="hint">把本机 Agent 接入你的调度平台</p>
+      </div>
+      <button id="closeWindow" class="icon-button" type="button" title="关闭窗口" aria-label="关闭窗口">×</button>
+    </header>
+
+    <section id="paired" hidden>
+      <div class="card">
+        <div class="row"><span>设备</span><strong id="deviceLabel">—</strong></div>
+        <div class="row"><span>状态</span><strong id="statusLabel">—</strong></div>
+        <div class="row"><span>Agent</span><strong id="agentsLabel">—</strong></div>
+        <div class="row"><span>版本</span><strong id="versionLabel">—</strong></div>
+      </div>
+      <div class="actions">
+        <button id="openConsole" class="primary" type="button">打开控制台</button>
+        <button id="retrySidecar" class="ghost" type="button">重试启动</button>
+        <button id="rePair" class="ghost" type="button">重新配对</button>
+      </div>
+    </section>
+
+    <form id="pairForm" autocomplete="off">
+      <label for="serverUrl">服务器地址
+        <input id="serverUrl" name="serverUrl" value="" placeholder="例如 https://your-server.example" required />
+      </label>
+      <label for="code">配对码
+        <input id="code" name="code" inputmode="numeric" maxlength="6" placeholder="6 位数字" required />
+      </label>
+      <label for="deviceName">设备名称
+        <input id="deviceName" name="deviceName" placeholder="例如：我的笔记本" required />
+      </label>
+      <p id="error" class="error" role="alert"></p>
+      <button id="submit" class="primary" type="submit">配对</button>
+    </form>
+
+    <p id="success" class="success" role="status" hidden></p>
+
+    <section id="preferences" class="preferences-section">
+      <h2>启动与更新</h2>
+      <div class="card">
+        <label class="check-row" for="autoStartToggle">
+          <input id="autoStartToggle" type="checkbox" />
+          <span>开机自动启动（隐藏窗口）</span>
+        </label>
+      </div>
+      <button id="checkUpdate" class="ghost" type="button">打开 GitHub Releases</button>
+      <p id="prefHint" class="hint small" role="status" hidden></p>
+    </section>
+
+    <section id="diagnostics" class="diagnostics-section">
+      <div class="section-head">
+        <h2>本机环境</h2>
+        <button id="refreshDiagnostics" class="ghost small" type="button">刷新</button>
+      </div>
+      <div class="card">
+        <div id="diagRuntime" class="diagnostics-agents">
+          <div class="row"><span>环境</span><strong class="diag" data-available="pending">检测中…</strong></div>
+        </div>
+        <div id="diagAgents" class="diagnostics-agents">
+          <div class="row"><span>Agent</span><strong class="diag" data-available="pending">检测中…</strong></div>
+        </div>
+      </div>
+      <p id="diagHint" class="hint small diag-hint" role="status" hidden></p>
+      <button id="openDocs" class="ghost small" type="button">打开服务端文档</button>
+    </section>
+
+    <section id="workspaces" class="workspace-section">
+      <h2>工作区</h2>
+      <p class="hint">登记本机项目目录，Agent 才能在这里工作。绝对路径只保存在本机，不会上传到服务器。</p>
+      <div id="workspaceEmpty" class="empty" hidden>还没有登记工作区。</div>
+      <ul id="workspaceList" class="workspace-list"></ul>
+      <form id="workspaceForm" autocomplete="off">
+        <label for="workspacePath">项目绝对路径
+          <input
+            id="workspacePath"
+            name="workspacePath"
+            placeholder="例如 D:\projects\my-repo"
+            spellcheck="false"
+            required
+          />
+        </label>
+        <p id="workspaceError" class="error" role="alert"></p>
+        <p id="workspaceSuccess" class="success" role="status" hidden></p>
+        <button id="workspaceSubmit" class="primary" type="submit">添加工作区</button>
+        <p id="workspaceHint" class="note small" hidden>请先完成配对，再添加工作区。</p>
+      </form>
+    </section>
+
+    <p class="note">
+      桌面端只负责本机 Sidecar 的连接与状态；任务、审批、审查仍在网页控制台操作。
+    </p>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
