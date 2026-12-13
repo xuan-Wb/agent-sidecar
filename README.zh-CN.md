@@ -9,38 +9,24 @@
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" />
+  <img src="https://github.com/xuan-Wb/agent-sidecar/actions/workflows/test.yml/badge.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg" alt="Windows x64" />
-  <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933.svg" alt="Node >= 22.12" />
 </p>
 
-**Agent Sidecar 是一个本地 AI Agent 执行器。** 它把本机已经安装的 Claude Code、DeepSeek Harness、
-Codex、CodeBuddy、Cursor、Gemini CLI 等 Agent 接到兼容的调度服务器，在你的工作区里执行任务，
-并把过程实时回传。
+Agent Sidecar 是一个本地 AI Agent 执行器。它运行在你的电脑上，通过 WebSocket 连接兼容的调度服务器，
+用你已经安装好的 Agent 执行任务。代码仓库、Agent 登录、转录和记忆都留在本机。
 
-代码留在你自己的电脑上，Agent 账号和额度也继续用你已有的。
+本仓库只包含客户端：Sidecar 进程和 Electron 托盘应用。服务端不在本仓库中，消息协议见
+[docs/protocol.md](docs/protocol.md)。
 
-> **这个仓库只包含客户端。** 云端/服务端不在本仓库中。你需要一个兼容的调度服务器，
-> 或者根据 [docs/protocol.md](docs/protocol.md) 自己实现一个。
+## 做什么
 
----
-
-## 为什么用它
-
-- **人在外面也能派活**：电脑开机、Sidecar 在线，就能从网页发起任务，让本机 Agent 干活。
-- **继续用你已有的 Agent**：不内置模型、不转卖 API，使用你本机的安装和登录。
-- **过程看得见**：计划、步骤、工具调用、输出、审查结论都有记录，可随时停止或补充。
-- **上下文接得上**：项目约束、决策、产出整理成本地记忆，下一步不用从头解释。
-- **不是靠工具白名单**：ACP 无法可靠限制 Agent 工具，最终改动用工作区快照 + 哈希补丁核对。
-- **更新可控**：通过 GitHub Releases 手动下载，不自动更新。
-
-## 它是什么 / 不是什么
-
-| 是 | 不是 |
-|---|---|
-| Agent 与调度服务器之间的本地桥梁 | 托管的 AI 服务或模型转售 |
-| 代码留在本地、远程派活 | 远程桌面 / 屏幕共享 |
-| 多 Agent 执行器（ACP + CLI） | Agent 厂商；账号和额度由各自产品提供 |
-| 带协议文档的客户端 | 完整的自托管产品（服务端不在本仓库） |
+- 把本机已安装的 ACP 和 CLI Agent 接入调度服务器。
+- 在你登记的工作区里执行步骤，支持 `direct` 和 `worktree` 两种模式。
+- 把步骤、工具调用、输出、用量和审查事件回传给服务器。
+- 用本机 SQLite 保存步骤转录、项目对话和记忆摘要。
+- 用工作区快照和哈希补丁核对最终改动。
+- 按需读取本机文件、转录和记忆，有固定的大小限制。
 
 ## 支持的 Agent
 
@@ -56,26 +42,31 @@ Codex、CodeBuddy、Cursor、Gemini CLI 等 Agent 接到兼容的调度服务器
 | 腾讯 CodeBuddy / WorkBuddy | CLI | `codebuddy` 或 WorkBuddy 内置 CLI | 需单独登录 CLI，或设置 `CODEBUDDY_API_KEY` |
 | GitHub Copilot CLI | CLI | `copilot --output-format=json` | 自动批准；参数因版本而异 |
 
-安装包**不内置** Agent 本体。检测只检查可执行文件、环境变量和凭据文件，不读取密钥。
+安装包不包含 Agent 本体。检测只检查可执行文件、环境变量和凭据文件，不读取密钥。
 详见 [docs/agents.md](docs/agents.md)。
 
-## 快速开始
+## 环境要求
 
-### A. 安装桌面端（普通用户）
+- 桌面端：Windows 10/11 x64
+- 开发：Node.js 22.12+（使用 DeepSeek Harness 需要 24.9+）
+- 至少一个支持的 Agent，已安装并登录
+- 一个兼容的调度服务器
 
-1. 从 [Releases](https://github.com/xuan-Wb/agent-sidecar/releases) 下载最新的
+## 安装
+
+### Windows 安装包
+
+1. 从 [Releases](https://github.com/xuan-Wb/agent-sidecar/releases) 下载
    `Agent-Sidecar-Setup-<version>.exe`。
-2. 双击安装。安装包**未签名**，SmartScreen 可能提示“未知发布者”——点「更多信息」→「仍要运行」。
-3. 打开托盘应用，填写调度服务器地址和网页上生成的 6 位配对码。
-4. 安装并登录至少一个支持的 Agent；Sidecar 会自动发现并上报在线状态。
+2. 运行安装包。安装包未签名，SmartScreen 可能提示未知发布者，选择「更多信息」→「仍要运行」。
+3. 打开托盘应用，填写服务器地址和网页上生成的 6 位配对码。
+4. 安装并登录一个 Agent，Sidecar 会自动发现并上报。
 
-安装包内置 Electron 的 Node 运行时，**普通用户不需要单独安装 Node.js**。
+安装包内置 Electron 的 Node 运行时，普通用户不需要单独安装 Node.js。
 
-### B. 从源码运行（开发者）
+### 从源码运行
 
-这就是 README 里说的「开发态」：直接跑代码，不经过安装包。适合开发、测试和本地验证协议。
-
-环境：Node.js 22.12+（DeepSeek Harness 需要 24.9+）；桌面端需要 Windows 10/11 x64。
+这种方式直接运行代码，不经过安装包，适合开发、测试和本地协议验证。
 
 ```bash
 npm install
@@ -89,7 +80,7 @@ node src/main.mjs pair https://your-server.example 123456 "My PC"
 node src/main.mjs run
 ```
 
-常用命令：
+其他命令：
 
 ```bash
 node src/main.mjs status
@@ -98,7 +89,7 @@ node src/main.mjs workspace list
 node src/main.mjs unpair
 ```
 
-开发态启动桌面托盘：
+开发态启动托盘应用：
 
 ```bash
 npm --prefix desktop start
@@ -110,9 +101,22 @@ npm --prefix desktop start
 powershell -ExecutionPolicy Bypass -File scripts\build-desktop.ps1
 ```
 
-产物：`desktop/dist/Agent-Sidecar-Setup-<version>.exe`。
+构建结果未签名，产物在 `desktop/dist/Agent-Sidecar-Setup-<version>.exe`。
 
-## 工作原理
+## 配置
+
+| 变量 | 说明 |
+|---|---|
+| `SIDECAR_SERVER_URL` | 调度服务器地址（`pair` 也会写入配置） |
+| `SIDECAR_DEVICE_TOKEN` | 配对后获得的设备 token |
+| `SIDECAR_DEVICE_ID` | 设备 ID（可选） |
+| `SIDECAR_DEVICE_NAME` | 设备名称（可选） |
+| `SIDECAR_HOME` | Sidecar 数据目录，默认 `~/.agent-sidecar` |
+| `SIDECAR_WORKSPACE_MODE` | `direct`（默认）或 `worktree` |
+
+环境变量优先于 `config.json`。设备 token 通过环境变量传给子进程，不放在命令行参数里。
+
+## 工作方式
 
 ```mermaid
 flowchart LR
@@ -126,39 +130,41 @@ flowchart LR
 
 1. Sidecar 与服务器配对，获得设备 token。
 2. 上报本机 Agent，保持心跳。
-3. 服务器派发步骤；Sidecar 准备工作区、注入上下文并运行 Agent。
-4. 过程通过事件回传：步骤、工具调用、输出、用量、审查结果。
-5. 转录和记忆留在本机；服务器只保留摘要和指针。
+3. 服务器派发步骤，Sidecar 准备工作区、注入上下文并运行 Agent。
+4. 步骤、工具调用、输出、用量和审查事件回传给服务器。
+5. 转录和记忆留在本机，服务器只保留摘要和指针。
 
-消息协议见 [docs/protocol.md](docs/protocol.md)。
+消息类型见 [docs/protocol.md](docs/protocol.md)。
 
-## 安全模型
+## 安全
 
-- Agent 在本机使用你自己的登录/API Key 运行；Sidecar 不保存模型密钥。
-- 启动 Agent 前剥离 `SIDECAR_*` 环境变量，设备 token 不会传给 Agent。
-- 事件和日志会对设备 token、本机绝对路径脱敏。
-- 文件读取限制在已登记的工作区，并有大小上限。
-- 审查依赖**工作区快照 + 哈希补丁**，不把工具白名单当安全边界。
-- `direct` 模式会直接写绑定目录；需要隔离时使用 `worktree` 模式，并保持重要工作已提交或可回滚。
+- Agent 使用你本机已有的登录或 API Key，Sidecar 不保存模型凭据。
+- 启动 Agent 前删除 `SIDECAR_*` 环境变量，设备 token 不会传给 Agent。
+- 事件和日志会移除设备 token 和本机绝对路径。
+- 文件读取限制在已登记的工作区，并且只读文本文件、有大小限制。
+- 最终改动通过工作区快照和哈希补丁核对，不把 Agent 的工具白名单当作安全边界。
+- `direct` 模式会直接修改绑定目录。请保持重要工作已提交，或改用 `worktree` 模式。
 
-## 常见问题
+## 限制
 
-**需要服务器吗？**
-需要。本仓库是客户端，需要配一个兼容的调度服务器；想自己实现可以看协议文档。
+- 这是客户端。没有兼容的服务器时只能配对和检测 Agent，不能执行任务。
+- Windows 安装包未签名；从源码构建的安装包默认也未签名，除非你自己配置证书。
+- 桌面端目前是 Windows x64。Sidecar CLI 基于 Node，理论上可移植，但进程管理和部分检测逻辑以 Windows 为主。
+- 没有自动更新，新版本发布在 GitHub Releases。
+- Agent 的账号、额度和许可证归各自厂商所有。
 
-**会上传我的代码吗？**
-不会。Agent 和工作区在本机运行；服务器接收步骤事件、摘要和元数据，只能按需读取已登记工作区内的
-文本文件，且有大小限制。
+## 验证安装包
 
-**免费吗？**
-Sidecar 本身是 MIT。你驱动的 Agent 有各自的价格、账号和额度。
+- 从 [Releases](https://github.com/xuan-Wb/agent-sidecar/releases) 下载，发布说明中会给出安装包的 SHA-256。
+- 本地校验：
 
-**支持 macOS / Linux 吗？**
-桌面安装包是 Windows x64；Sidecar CLI 基于 Node，理论可移植，但进程管理和部分检测按 Windows 实现。
-欢迎贡献。
+```powershell
+Get-FileHash .\Agent-Sidecar-Setup-0.1.0.exe -Algorithm SHA256
+```
 
-**会自动更新吗？**
-不会。新版本发布在 GitHub Releases，桌面端的更新按钮会打开该页面。
+- 也可以切到对应 tag，用 `scripts\build-desktop.ps1` 自行构建。安装包由本仓库源码构建，服务端不参与。
+
+安全问题请按 [SECURITY.md](SECURITY.md) 报告。
 
 ## 开发
 
@@ -166,17 +172,17 @@ Sidecar 本身是 MIT。你驱动的 Agent 有各自的价格、账号和额度�
 npm test
 ```
 
-测试是普通的 Node 脚本，没有测试框架；`scripts/run-tests.mjs` 会依次运行全部测试。测试只使用临时目录，
-不会碰你真实的 home 或工作区。
+测试是普通的 Node 脚本（`node *.test.mjs` / `node *.test.js`），`scripts/run-tests.mjs` 会依次运行全部测试。
+测试只使用临时目录，不会碰你的 home 目录或工作区。CI 会在 Windows 上对 push 和 PR 运行同一套测试。
 
-架构、关键不变量和新增 Agent 的方法见 [CLAUDE.md](CLAUDE.md)；提交前请阅读
-[CONTRIBUTING.md](CONTRIBUTING.md)。
+架构和贡献说明见 [CLAUDE.md](CLAUDE.md)，提交前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文档
 
 - [docs/protocol.md](docs/protocol.md) — 配对与 WebSocket 消息
-- [docs/agents.md](docs/agents.md) — Agent 支持、检测、新增 profile
-- [CLAUDE.md](CLAUDE.md) — 贡献者 / Claude Code 指南
+- [docs/agents.md](docs/agents.md) — Agent 支持和新增 profile
+- [CLAUDE.md](CLAUDE.md) — 贡献者指南
+- [CHANGELOG.md](CHANGELOG.md) — 版本记录
 - [SECURITY.md](SECURITY.md) — 安全报告
 
 ## License
