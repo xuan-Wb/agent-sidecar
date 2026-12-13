@@ -3,10 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong>
+  <a href="README.md">English</a> · <strong>简体中文</strong> ·
+  <a href="https://yunshuhub.com">官网</a> ·
+  <a href="https://github.com/xuan-Wb/agent-sidecar/releases">Releases</a>
 </p>
 
 <p align="center">
+  <a href="https://yunshuhub.com"><img src="https://img.shields.io/badge/website-yunshuhub.com-0ea5e9.svg" alt="Website" /></a>
   <img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" />
   <img src="https://github.com/xuan-Wb/agent-sidecar/actions/workflows/test.yml/badge.svg" alt="Tests" />
@@ -184,6 +187,12 @@ npm test
 - [CLAUDE.md](CLAUDE.md) — 贡献者指南
 - [CHANGELOG.md](CHANGELOG.md) — 版本记录
 - [SECURITY.md](SECURITY.md) — 安全报告
+
+## 链接
+
+- 官网（云枢）：<https://yunshuhub.com> —— 本客户端连接的托管服务；服务端不在本仓库。
+- Releases：<https://github.com/xuan-Wb/agent-sidecar/releases>
+- 协议：[docs/protocol.md](docs/protocol.md)
 
 ## License
 

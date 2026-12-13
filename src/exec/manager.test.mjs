@@ -15,7 +15,7 @@ fs.mkdirSync(plainDir);
 
 const repoDir = path.join(workspaceDir, 'repo');
 fs.mkdirSync(repoDir);
-execFileSync('git', ['-C', repoDir, 'init'], { stdio: 'ignore' });
+execFileSync('git', ['-C', repoDir, 'init', '-b', 'master'], { stdio: 'ignore' });
 execFileSync('git', ['-C', repoDir, 'config', 'user.email', 'test@example.com'], { stdio: 'ignore' });
 execFileSync('git', ['-C', repoDir, 'config', 'user.name', 'Test'], { stdio: 'ignore' });
 fs.writeFileSync(path.join(repoDir, 'README.md'), '# demo\n');

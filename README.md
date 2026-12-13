@@ -3,10 +3,13 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://yunshuhub.com">Website</a> ·
+  <a href="https://github.com/xuan-Wb/agent-sidecar/releases">Releases</a>
 </p>
 
 <p align="center">
+  <a href="https://yunshuhub.com"><img src="https://img.shields.io/badge/website-yunshuhub.com-0ea5e9.svg" alt="Website" /></a>
   <img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" />
   <img src="https://github.com/xuan-Wb/agent-sidecar/actions/workflows/test.yml/badge.svg" alt="Tests" />
@@ -196,6 +199,13 @@ See [CLAUDE.md](CLAUDE.md) for the architecture and contributor notes, and
 - [CLAUDE.md](CLAUDE.md) — contributor guide
 - [CHANGELOG.md](CHANGELOG.md) — release notes
 - [SECURITY.md](SECURITY.md) — vulnerability reporting
+
+## Links
+
+- Website (云枢): <https://yunshuhub.com> — the hosted service this client connects to; the server is
+  not part of this repository.
+- Releases: <https://github.com/xuan-Wb/agent-sidecar/releases>
+- Protocol: [docs/protocol.md](docs/protocol.md)
 
 ## License
 

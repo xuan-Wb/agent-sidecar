@@ -14,7 +14,8 @@ function git(cwd, ...args) {
 
 function initRepo(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  git(dir, 'init');
+  // CI 的 git 可能把 init.defaultBranch 设为 main；显式固定 master，避免环境差异。
+  git(dir, 'init', '-b', 'master');
   git(dir, 'config', 'user.email', 'test@example.com');
   git(dir, 'config', 'user.name', 'Test');
 }
