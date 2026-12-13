@@ -1,62 +1,102 @@
-# Agent Sidecar
+<p align="center">
+  <img src="docs/banner.svg" alt="Agent Sidecar" width="100%" />
+</p>
 
-> A local executor that connects AI coding agents already installed on your machine to a compatible orchestration server.
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-Agent Sidecar 是一个**本机执行器**：它不内置模型，也不替用户登录任何 Agent，而是把本机已安装的
-Claude Code、DeepSeek Harness、Codex、CodeBuddy 等 Agent 接入一个兼容的调度服务器，接收任务、
-在本机工作区执行、回传过程和结果。
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT License" />
+  <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" />
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg" alt="Windows x64" />
+  <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933.svg" alt="Node >= 22.12" />
+</p>
 
-**这个仓库只包含客户端（Sidecar + 桌面托盘应用），不包含云端调度服务器。**
-Sidecar 通过 WebSocket 与服务器通信，协议见 [docs/protocol.md](docs/protocol.md)。没有兼容的服务器时，
-它可以完成配对、环境检测和工作区管理，但无法接收任务。
+**Agent Sidecar is a local executor for AI coding agents.** It connects the agents already installed on
+your computer — Claude Code, DeepSeek Harness, Codex, CodeBuddy, Cursor, Gemini CLI, and more — to a
+compatible orchestration server, runs them inside your own workspace, and streams the process back.
 
-## 它能做什么
+Your code stays on your machine. You keep using the agent subscriptions you already pay for.
 
-- **远程派活**：电脑开机、Sidecar 在线时，从服务器网页派发任务，本机 Agent 执行。
-- **本地执行**：代码、工作区和 Agent 登录状态都留在本机，不需要把仓库上传到云端。
-- **多 Agent**：统一驱动 ACP 和 CLI 两类 Agent，按能力与在线状态派活。
-- **过程可见**：步骤、工具调用、输出、审查结果实时回传；支持随时补充、停止。
-- **本地记忆**：步骤转录、项目对话、项目现状保存在本机 SQLite，云端只保存摘要与指针。
-- **审查兜底**：执行前后对工作区做快照，用哈希补丁核对改动，而不是依赖 Agent 的工具白名单。
+> **This repository is the client only.** The cloud/server side is not included. You need a compatible
+> orchestration server (or build one from [docs/protocol.md](docs/protocol.md)) to dispatch tasks.
 
-## 支持的 Agent
+---
 
-| Agent | 传输 | 启动方式 | 备注 |
+## Why Agent Sidecar?
+
+- **Work from anywhere.** Leave the computer on, start a task from the server's web UI, and let the local
+  agent work. No remote desktop, no moving your repository to the cloud.
+- **Bring your own agents.** Use the installed agents and logins you already have. This project does not
+  bundle models or resell API access.
+- **Stay in control.** Plans and steps are visible; you can stop, correct, or add instructions while the
+  agent runs.
+- **Understand what happened.** Tool calls, output, usage, review verdicts, and transcripts are recorded.
+- **Keep context.** Project decisions, constraints, and outputs are summarized into local memory so the
+  next step does not start from zero.
+- **Review, don't trust.** ACP cannot reliably restrict an agent's tools. Final changes are checked with
+  workspace snapshots and hash patches instead of a tool allowlist.
+
+## What it is — and what it isn't
+
+| It is | It is not |
+|---|---|
+| A local bridge between agents and a server | A hosted AI service or model reseller |
+| A way to drive agents remotely while code stays local | A remote desktop / screen-sharing tool |
+| A multi-agent runner (ACP + CLI) | An agent vendor; agent accounts and billing are separate |
+| A client with a documented WebSocket protocol | A complete self-hosted product (the server is not here) |
+
+## Supported agents
+
+| Agent | Transport | How it runs | Notes |
 |---|---|---|---|
-| Claude Code | ACP | `claude-agent-acp` | 需本机安装并登录 Claude Code |
-| DeepSeek Harness | ACP | `dsh` | 使用 DSH 自带运行时 |
-| Cursor CLI | ACP | `cursor-agent acp` | 需安装 Cursor CLI |
+| Claude Code | ACP | `claude-agent-acp` | Install and log in with the Claude CLI |
+| DeepSeek Harness | ACP | `dsh` | Uses DSH's bundled runtime |
+| Cursor CLI | ACP | `cursor-agent acp` | |
 | opencode | ACP | `opencode acp` | |
 | Gemini CLI | ACP | `gemini --acp` | |
 | Qwen Code | ACP | `qwen --acp` | |
-| OpenAI Codex | CLI | `codex exec --json` | 自动批准，workspace-write 沙箱 |
-| 腾讯 CodeBuddy / WorkBuddy | CLI | `codebuddy` 或 WorkBuddy 内置 CLI | 需单独登录 CLI 或设置 `CODEBUDDY_API_KEY` |
-| GitHub Copilot CLI | CLI | `copilot --output-format=json` | 自动批准；参数因版本而异 |
+| OpenAI Codex | CLI | `codex exec --json` | Auto-approve, workspace-write sandbox |
+| Tencent CodeBuddy / WorkBuddy | CLI | `codebuddy` or WorkBuddy's bundled CLI | Log in to the CLI separately, or set `CODEBUDDY_API_KEY` |
+| GitHub Copilot CLI | CLI | `copilot --output-format=json` | Auto-approve; flags vary by version |
 
-Agent 本体不随安装包分发。详细检测、登录和排错见 [docs/agents.md](docs/agents.md)。
+Agent binaries are **not** bundled in the installer. Detection checks binaries, environment variables,
+and credential files without reading secret values. See [docs/agents.md](docs/agents.md).
 
-## 环境要求
+## Quick start
 
-- Windows 10/11 x64（桌面安装包）
-- 开发：Node.js **22.12+**（DSH 需要 **24.9+**，桌面端内置 Electron 45 的 Node 24）
-- 本机已安装至少一个支持的 Agent，并能从其官方方式登录
-- 一个兼容的调度服务器（用于配对和派发任务）
+### A. Install the app (Windows users)
 
-## 快速开始（开发态）
+1. Download the latest `Agent-Sidecar-Setup-<version>.exe` from
+   [Releases](https://github.com/xuan-Wb/agent-sidecar/releases).
+2. Run it. The installer is **unsigned**, so SmartScreen may say "unknown publisher" — choose
+   **More info → Run anyway**.
+3. Open the tray app, enter the server URL and the 6-digit pairing code from your orchestration server.
+4. Install and log in to at least one supported agent. The Sidecar detects it and reports it online.
+
+The packaged app includes Electron's Node runtime. **End users do not need to install Node.js.**
+
+### B. Run from source (contributors)
+
+This is the "开发态" path: it runs the code directly, not the installed app. Use it to develop, test, or
+try the protocol locally.
+
+Requirements: Node.js 22.12+ (24.9+ for DeepSeek Harness), Windows 10/11 x64 for the desktop app.
 
 ```bash
 npm install
 npm install --prefix desktop
 ```
 
-配对并运行（无桌面窗口）：
+Pair and run without a desktop window:
 
 ```bash
 node src/main.mjs pair https://your-server.example 123456 "My PC"
 node src/main.mjs run
 ```
 
-常用命令：
+Useful CLI commands:
 
 ```bash
 node src/main.mjs status
@@ -65,99 +105,91 @@ node src/main.mjs workspace list
 node src/main.mjs unpair
 ```
 
-启动桌面托盘应用：
+Start the desktop tray app in development:
 
 ```bash
 npm --prefix desktop start
 ```
 
-## 构建 Windows 安装包
+Build the Windows installer:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
+powershell -ExecutionPolicy Bypass -File scripts\build-desktop.ps1
 ```
 
-等价命令：
+Output: `desktop/dist/Agent-Sidecar-Setup-<version>.exe`.
 
-```powershell
-npm install
-npm install --prefix desktop
-npm --prefix desktop run dist
+## How it works
+
+```mermaid
+flowchart LR
+    UI["Web UI / automation"] --> Server["Compatible orchestration server<br/>(not in this repo)"]
+    Server <-->|"WebSocket · v1 envelopes"| Sidecar["Agent Sidecar"]
+    Sidecar --> Workspace["Your local workspace"]
+    Sidecar --> Agents["Installed agents<br/>ACP or CLI"]
+    Agents --> Workspace
+    Sidecar -.-> Memory["Local SQLite<br/>transcripts · project memory"]
 ```
 
-产物：`desktop/dist/Agent-Sidecar-Setup-<version>.exe`。
+1. The Sidecar pairs with the server and receives a device token.
+2. It reports installed agents and keeps a heartbeat.
+3. The server dispatches a step; the Sidecar prepares the workspace, injects context, and runs the agent.
+4. Events stream back: steps, tool calls, output, usage, review results.
+5. Transcripts and memory stay local; the server keeps summaries and pointers.
 
-- 安装包**未签名**，Windows SmartScreen 可能提示「已保护你的电脑」。
-- 构建保留 `electronFuses.runAsNode = true`，Sidecar 通过 `ELECTRON_RUN_AS_NODE=1` 复用 Electron 作为 Node 运行时。
-- 安装包只带薄适配层，不包含 Agent 本体（Claude 平台二进制、DSH 依赖树等）。
+The message contract is documented in [docs/protocol.md](docs/protocol.md).
 
-## 配置
+## Security model
 
-| 变量 | 说明 |
-|---|---|
-| `SIDECAR_SERVER_URL` | 调度服务器地址（也可通过 `pair` 写入 `config.json`） |
-| `SIDECAR_DEVICE_TOKEN` | 配对后获得的设备 token |
-| `SIDECAR_DEVICE_ID` | 设备 ID（可选） |
-| `SIDECAR_DEVICE_NAME` | 设备名称（可选） |
-| `SIDECAR_HOME` | Sidecar 数据目录，默认 `~/.agent-sidecar` |
-| `SIDECAR_WORKSPACE_MODE` | `direct`（默认，直接写工作区）或 `worktree`（每步独立 worktree） |
+- Agents run locally with **your** existing login or API key. The Sidecar does not store model keys.
+- `SIDECAR_*` environment variables are stripped before launching an agent, so the device token never
+  reaches it.
+- Events and logs redact the device token and absolute local paths.
+- File reads are restricted to registered workspaces and to text files within size limits.
+- Review uses **workspace snapshots + hash patches**. Tool allowlists are not treated as a security
+  boundary.
+- `direct` mode writes into the bound workspace. Use `worktree` mode if you want isolation, and keep
+  important work committed or backed up.
 
-环境变量优先于 `config.json`。设备 token 只通过环境变量传给子进程，不写入命令行参数。
+## FAQ
 
-## 架构
+**Do I need a server?**
+Yes. This repo is the client. Pair it with a compatible orchestration server; the protocol doc describes
+the contract if you want to build one.
 
-```text
-┌──────────────────────────┐        WebSocket         ┌──────────────────────────┐
-│  Orchestration server    │  <───────────────────>   │        Agent Sidecar     │
-│  (not in this repo)      │   dispatch / events      │  pairing, heartbeat,     │
-└──────────────────────────┘                          │  workspace, memory       │
-                                                      ├───────────┬──────────────┤
-                                                      │ ACP client│ CLI adapters │
-                                                      └─────┬─────┴──────┬───────┘
-                                                            │            │
-                                              Claude Code / DSH    Codex / CodeBuddy
-                                              Cursor / Gemini ...  Copilot
-                                                            │
-                                                     local workspace
-```
+**Does it upload my code?**
+No. The agent and workspace stay local. The server receives step events, summaries, and metadata; it can
+request specific file reads within registered workspaces, bounded by size limits.
 
-- `src/main.mjs`：配对、WebSocket 连接、心跳、消息分发。
-- `src/adapters/`：Agent 目录（`registry.mjs`）、ACP 与 CLI 适配器、JSONL 解析。
-- `src/exec/`：步骤执行、工作区、上下文注入、审查触发、转录。
-- `src/review/`：工作区快照、哈希补丁、审查提示词。
-- `src/memory/`：本机 SQLite 记忆与转录。
-- `src/workspace/`：工作区登记、文件读取、worktree。
-- `desktop/`：Electron 托盘应用（主进程、preload、渲染层、IPC 白名单）。
+**Is it free?**
+The Sidecar is MIT-licensed. The agents you drive have their own licenses, accounts, and quotas.
 
-## 安全模型
+**Does it work on macOS/Linux?**
+The desktop installer is Windows x64. The Sidecar CLI is Node-based and mostly portable, but process
+management and some detection logic are Windows-first. Contributions welcome.
 
-- Agent 在本机运行，使用本机已有的登录/API Key；Sidecar 不保存模型密钥。
-- 启动 Agent 子进程时剥离 `SIDECAR_*` 环境变量，避免设备 token 泄露给 Agent。
-- 事件和日志会对设备 token、本机绝对路径做脱敏。
-- 审查使用工作区快照 + 哈希补丁；ACP 层无法可靠限制 Agent 工具，不能把工具白名单当安全边界。
-- `direct` 模式会直接修改绑定目录，请确保目录已提交或可回滚；需要隔离时使用 `worktree` 模式。
-- 桌面端设备 token 使用 Windows `safeStorage` 加密保存。
+**Does it auto-update?**
+No. New versions are published on GitHub Releases; the desktop app's update button opens that page.
 
-## 已知限制
-
-- 只开源客户端，**必须配合兼容服务器**使用；服务器实现不在本仓库。
-- 安装包未签名；公开分发需要自行准备代码签名证书。
-- 更新通过 GitHub Releases 手动下载，不自动更新。
-- CLI Agent 无法逐项弹审批，默认自动批准；沙箱能力取决于 Agent 本身。
-- 桌面端以 Windows 为主；Sidecar CLI 理论上可跨平台，但进程清理和部分检测逻辑按 Windows 实现。
-- 第三方 Agent 的许可证、账号和额度由各自厂商决定，本项目不包含它们。
-
-## 开发
+## Development
 
 ```bash
 npm test
 ```
 
-测试是普通的 `node *.test.mjs` / `node *.test.js`，没有测试框架。`scripts/run-tests.mjs` 会依次运行
-`src/**/*.test.mjs` 和 `desktop/**/*.test.js`。
+Tests are plain Node scripts (`node *.test.mjs` / `node *.test.js`); `scripts/run-tests.mjs` runs them all.
+They create temporary directories and never touch your real home or workspaces.
 
-贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)；安全相关问题见 [SECURITY.md](SECURITY.md)。
+See [CLAUDE.md](CLAUDE.md) for architecture, invariants, and how to add an agent. See
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
+
+## Documentation
+
+- [docs/protocol.md](docs/protocol.md) — pairing and WebSocket messages
+- [docs/agents.md](docs/agents.md) — supported agents, detection, adding a profile
+- [CLAUDE.md](CLAUDE.md) — contributor/Claude Code guide
+- [SECURITY.md](SECURITY.md) — reporting vulnerabilities
 
 ## License
 
-[MIT](LICENSE)。第三方 Agent 和依赖保留各自许可证。
+[MIT](LICENSE). Third-party agents and dependencies keep their own licenses.
