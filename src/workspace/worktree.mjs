@@ -207,7 +207,14 @@ export async function prepareWorkspace(workspacePath, runId, { taskId, mode = 'w
     addWorktree(root, stepWt, branch, { detach: true });
 
     // 子目录工作区：保留相对仓库根的子路径。
-    const relative = path.relative(root, resolved);
+    // Windows CI 的 TEMP 可能是 8.3 短路径（RUNNER~1），而 git 返回长路径；
+    // 先统一 realpath，避免把同一个目录算成两个不同路径。
+    const realPath = (value) => {
+      try { return fs.realpathSync.native(value); } catch {
+        try { return fs.realpathSync(value); } catch { return value; }
+      }
+    };
+    const relative = path.relative(realPath(root), realPath(resolved));
     const cwd = relative && !relative.startsWith('..') && !path.isAbsolute(relative)
       ? path.join(stepWt, relative)
       : stepWt;
