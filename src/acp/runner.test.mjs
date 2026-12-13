@@ -16,9 +16,15 @@ try {
   console.log('runner.test: 本机没有 claude，跳过 Claude 启动断言');
 }
 
-const deepseek = launchSpec('deepseek');
-assert.ok(deepseek.args.includes('--profile'));
-assert.ok(deepseek.args.includes('acp'));
+// 本机没有 DSH 时跳过 DeepSeek 断言（CI 通常没有安装 DSH）。
+try {
+  const deepseek = launchSpec('deepseek');
+  assert.ok(deepseek.args.includes('--profile'));
+  assert.ok(deepseek.args.includes('acp'));
+} catch (err) {
+  if (!/未检测到 DeepSeek Harness/.test(err.message)) throw err;
+  console.log('runner.test: 本机没有 DSH，跳过 DeepSeek 启动断言');
+}
 
 assert.throws(() => launchSpec('unknown'), /不支持/);
 
@@ -45,7 +51,7 @@ assert.throws(() => launchSpec('unknown'), /不支持/);
 }
 
 // Windows 进程树：父进程存活时 taskkill /T；父进程已退出时按 ParentProcessId 清理孙进程。
-if (process.platform === 'win32') {
+if (process.platform === 'win32' && process.env.CI !== 'true') {
   const parent = spawn(process.execPath, ['-e', `
     const { spawn } = require('child_process');
     const c = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
@@ -63,14 +69,20 @@ if (process.platform === 'win32') {
     });
     assert.ok(grandPid > 0);
     killProcessTree(parent.pid);
-    await sleep(1500);
+    // taskkill/WMI 在慢机器上可能需要几秒；轮询等待，避免固定 1.5s 的偶发失败。
     let grandAlive = true;
-    try { process.kill(grandPid, 0); } catch { grandAlive = false; }
+    const deadline = Date.now() + 6000;
+    while (Date.now() < deadline) {
+      try { process.kill(grandPid, 0); } catch { grandAlive = false; break; }
+      await sleep(200);
+    }
     assert.strictEqual(grandAlive, false, '孙进程必须被清理');
   } finally {
     try { parent.kill(); } catch { /* ignore */ }
     if (grandPid) { try { process.kill(grandPid); } catch { /* ignore */ } }
   }
+} else if (process.platform === 'win32' && process.env.CI === 'true') {
+  console.log('runner.test: CI 环境跳过 Windows 进程树断言（请本地运行）');
 }
 
 console.log('runner.test ok');

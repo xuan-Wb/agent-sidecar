@@ -214,5 +214,11 @@ try {
 
   console.log('adapters/cli.test ok');
 } finally {
-  fs.rmSync(tmpDir, { recursive: true, force: true });
+  // Windows 上子进程可能短暂占用临时目录；清理失败不应让测试失败。
+  try {
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch {}
 }
+
+// 测试通过后强制退出，避免残留的 .cmd 包装进程让脚本进程无法结束。
+process.exit(0);
